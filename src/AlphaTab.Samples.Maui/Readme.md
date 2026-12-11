@@ -13,6 +13,8 @@ An app with the `AlphaTabView` of `AlphaTab.Maui`, for Android and Windows, on .
 
 ![The sample on Android in landscape](screenshot-android-landscape.png)
 
+![The sample on Windows, unpackaged](screenshot-windows.png)
+
 ## Build and run
 
 The project targets `net11.0-android`, and on Windows also `net11.0-windows10.0.19041.0`, as the MAUI template does.
