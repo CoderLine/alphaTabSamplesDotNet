@@ -1,19 +1,59 @@
 name: Build
-on: 
+on:
   push:
-    branches: 
-      - develop
-      - master
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
+# The samples restore the newest alphaTab 1.10 packages from nuget.org, including the nightly prereleases.
 jobs:
-  build:
-    name: Build
+  windows:
+    name: Windows (WPF, WinForms, MAUI)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v2
-      - run: dotnet build
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet workload install maui-windows maui-android
+      - run: dotnet build AlphaTab.Samples.Wpf
         working-directory: src
-      - run: dotnet test
+      - run: dotnet build AlphaTab.Samples.WinForms
+        working-directory: src
+      - name: MAUI, Android and Windows (packaged)
+        run: dotnet build AlphaTab.Samples.Maui
+        working-directory: src
+      - name: MAUI, Windows (unpackaged)
+        run: dotnet build AlphaTab.Samples.Maui -f net11.0-windows10.0.19041.0 -p:WindowsPackageType=None
+        working-directory: src
+
+  linux:
+    name: Linux (Avalonia, console, MAUI Android)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: dotnet workload install maui-android
+      - run: dotnet build AlphaTab.Samples.Avalonia
+        working-directory: src
+      - run: dotnet build AlphaTab.Samples.Tutorial
+        working-directory: src
+      - run: dotnet build AlphaTab.Samples.ScoreDump
+        working-directory: src
+      - run: dotnet build AlphaTab.Samples.PngDump
+        working-directory: src
+      - run: dotnet build AlphaTab.Samples.Player
+        working-directory: src
+      - run: dotnet build AlphaTab.Samples.Maui -f net11.0-android
         working-directory: src
