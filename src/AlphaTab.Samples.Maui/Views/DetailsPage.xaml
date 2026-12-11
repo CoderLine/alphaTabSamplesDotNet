@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AlphaTab.Samples.Maui.ViewModels"
+             xmlns:model="clr-namespace:AlphaTab.Model;assembly=AlphaTab"
+             x:Class="AlphaTab.Samples.Maui.Views.DetailsPage"
+             x:DataType="vm:PlayerViewModel"
+             Title="Details">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label FontSize="22" FontAttributes="Bold" Text="{Binding Api.State.Score.Title}" />
+            <Label Text="{Binding Api.State.Score.Artist, StringFormat='Artist: {0}'}" />
+            <Label Text="{Binding Api.State.Score.Album, StringFormat='Album: {0}'}" />
+            <Label Text="{Binding Api.State.Score.Tempo, StringFormat='Tempo: {0} BPM'}" />
+            <Label Text="{Binding Time, StringFormat='Position: {0}'}" />
+            <Label Margin="0,8,0,0" FontSize="18" FontAttributes="Bold" Text="Tracks" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Api.State.Score.Tracks}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="model:Track">
+                        <Label>
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span FontAttributes="Bold" Text="{Binding Name}" />
+                                    <Span Text="{Binding PlaybackInfo.Program, StringFormat=' (MIDI program {0})'}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Label Margin="0,8,0,0" Opacity="0.7"
+                   Text="The engine lives in the view model: the song keeps playing on this page, and going back shows the music sheet without reloading." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
