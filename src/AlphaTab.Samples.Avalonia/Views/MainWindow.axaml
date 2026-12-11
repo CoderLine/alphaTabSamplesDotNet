@@ -1,0 +1,111 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AlphaTab.Samples.Avalonia.ViewModels"
+        xmlns:views="using:AlphaTab.Samples.Avalonia.Views"
+        xmlns:local="using:AlphaTab.Samples.Avalonia"
+        xmlns:model="using:AlphaTab.Model"
+        xmlns:sys="using:System"
+        x:Class="AlphaTab.Samples.Avalonia.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="alphaTab Avalonia Sample"
+        Width="1200" Height="800">
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="vm:ScorePageViewModel">
+            <views:ScoreView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:DetailsPageViewModel">
+            <views:DetailsView />
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <DockPanel>
+        <!-- Toolbar -->
+        <Border DockPanel.Dock="Top"
+                Padding="8"
+                Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                    <ToggleButton IsChecked="{Binding IsLooping}" ToolTip.Tip="Loop">
+                        <PathIcon Data="{StaticResource RepeatIcon}" />
+                    </ToggleButton>
+                    <PathIcon Margin="8,0,0,0" Data="{StaticResource ZoomInIcon}" />
+                    <ComboBox ItemsSource="{Binding ZoomLevels}" SelectedItem="{Binding Zoom}" ToolTip.Tip="Zoom">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="sys:Int32">
+                                <TextBlock Text="{Binding StringFormat={}{0}%}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ToggleButton Margin="8,0,0,0" IsChecked="{Binding IsDarkTheme}" ToolTip.Tip="Dark theme">
+                        <PathIcon Data="{StaticResource DarkThemeIcon}" />
+                    </ToggleButton>
+                    <ToggleButton IsChecked="{Binding IsDetailsPage, Mode=OneWay}"
+                                  Command="{Binding ToggleDetailsCommand}"
+                                  ToolTip.Tip="Song details (the song keeps playing)">
+                        <PathIcon Data="{StaticResource InfoIcon}" />
+                    </ToggleButton>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button Click="OnOpenFileClick" ToolTip.Tip="Open file">
+                        <PathIcon Data="{StaticResource FolderOpenIcon}" />
+                    </Button>
+                    <Button Command="{Binding Api.State.StopCommand}" ToolTip.Tip="Stop">
+                        <PathIcon Data="{StaticResource StopIcon}" />
+                    </Button>
+                    <Button Command="{Binding Api.State.PlayPauseCommand}" ToolTip.Tip="Play/Pause">
+                        <Panel>
+                            <PathIcon Data="{StaticResource PlayIcon}"
+                                      IsVisible="{Binding Api.State.PlayerState, Converter={x:Static local:Converters.IsNotPlaying}}" />
+                            <PathIcon Data="{StaticResource PauseIcon}"
+                                      IsVisible="{Binding Api.State.PlayerState, Converter={x:Static local:Converters.IsPlaying}}" />
+                        </Panel>
+                    </Button>
+                    <StackPanel Margin="8,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock FontWeight="Bold"
+                                   Text="{Binding Api.State.Score.Title, FallbackValue='No file opened'}" />
+                        <TextBlock Text="{Binding Api.State.Position, Converter={x:Static local:Converters.Time}}" />
+                    </StackPanel>
+                    <ProgressBar Width="160" VerticalAlignment="Center"
+                                 Value="{Binding Api.State.Position, Converter={x:Static local:Converters.Progress}}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Error messages of the engine, e.g. a file which is no music sheet -->
+        <Border DockPanel.Dock="Bottom"
+                Padding="8,4"
+                IsVisible="{Binding Api.State.Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}">
+            <TextBlock Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                       TextWrapping="Wrap"
+                       Text="{Binding Api.State.Error.Message, FallbackValue=''}" />
+        </Border>
+
+        <!-- Track picker -->
+        <Border DockPanel.Dock="Left"
+                Width="200"
+                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,1,0">
+            <ListBox ItemsSource="{Binding Api.State.Score.Tracks}"
+                     SelectedItem="{Binding SelectedTrack}"
+                     Background="Transparent">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="model:Track">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <PathIcon Data="{StaticResource GuitarIcon}" />
+                            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <!-- The current page; a new view is created on every switch and attaches to the same engine -->
+        <ContentControl Content="{Binding CurrentPage}" />
+    </DockPanel>
+</Window>
