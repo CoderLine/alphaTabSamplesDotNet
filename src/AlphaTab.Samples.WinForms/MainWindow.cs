@@ -19,15 +19,16 @@ namespace AlphaTab.Samples.WinForms
         public MainWindow()
         {
             InitializeComponent();
+
+            // The control creates its engine on the first use of Api, State or Source (here the zoom level
+            // below) and raises ApiChanged then, so the form subscribes before using the control.
+            alphaTabControl1.ApiChanged += (_, _) => BindEngine();
             foreach (var zoom in ZoomLevels)
             {
                 zoomComboBox.Items.Add($"{zoom}%");
             }
 
             zoomComboBox.SelectedIndex = Array.IndexOf(ZoomLevels, 100);
-
-            // The control creates its engine when its handle is created and raises ApiChanged then.
-            alphaTabControl1.ApiChanged += (_, _) => BindEngine();
             alphaTabControl1.Source = new AlphaTabSource.Stream(OpenBundledSong);
         }
 
