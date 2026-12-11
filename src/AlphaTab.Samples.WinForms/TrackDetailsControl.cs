@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Windows.Forms;
 using AlphaTab.Model;
 using Color = System.Drawing.Color;
@@ -10,6 +11,7 @@ namespace AlphaTab.Samples.WinForms
         private bool _isSelected;
         private Track _track;
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsSelected
         {
             get => _isSelected;
@@ -20,6 +22,7 @@ namespace AlphaTab.Samples.WinForms
             }
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Track Track
         {
             get => _track;
@@ -33,24 +36,28 @@ namespace AlphaTab.Samples.WinForms
             }
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string TrackName
         {
             get => lblName.Text;
             set => lblName.Text = value;
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Volume
         {
             get => volumeTrack.Value;
             set => volumeTrack.Value = value;
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsSolo
         {
             get => isSoloCheck.Checked;
             set => isSoloCheck.Checked = value;
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsMute
         {
             get => isMuteCheck.Checked;

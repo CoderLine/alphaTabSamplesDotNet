@@ -35,6 +35,10 @@ namespace AlphaTab.Samples.WinForms
             this.mainToolBar = new System.Windows.Forms.ToolStrip();
             this.openFileButton = new System.Windows.Forms.ToolStripButton();
             this.playPauseButton = new System.Windows.Forms.ToolStripButton();
+            this.stopButton = new System.Windows.Forms.ToolStripButton();
+            this.positionLabel = new System.Windows.Forms.ToolStripLabel();
+            this.loopButton = new System.Windows.Forms.ToolStripButton();
+            this.zoomComboBox = new System.Windows.Forms.ToolStripComboBox();
             this.showScoreInfo = new System.Windows.Forms.ToolStripButton();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.panel2 = new System.Windows.Forms.Panel();
@@ -79,9 +83,8 @@ namespace AlphaTab.Samples.WinForms
             //
             // alphaTabControl1
             //
-            this.alphaTabControl1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(97)))), ((int)(((byte)(99)))), ((int)(((byte)(98)))));
+            this.alphaTabControl1.BackColor = System.Drawing.Color.White;
             this.alphaTabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.alphaTabControl1.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.alphaTabControl1.Location = new System.Drawing.Point(0, 0);
             this.alphaTabControl1.Name = "alphaTabControl1";
             this.alphaTabControl1.Padding = new System.Windows.Forms.Padding(10);
@@ -97,13 +100,17 @@ namespace AlphaTab.Samples.WinForms
             this.mainToolBar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.openFileButton,
             this.showScoreInfo,
-            this.playPauseButton});
+            this.stopButton,
+            this.playPauseButton,
+            this.positionLabel,
+            this.loopButton,
+            this.zoomComboBox});
             this.mainToolBar.LayoutStyle = System.Windows.Forms.ToolStripLayoutStyle.Flow;
             this.mainToolBar.Location = new System.Drawing.Point(3, 0);
             this.mainToolBar.Name = "mainToolBar";
             this.mainToolBar.Padding = new System.Windows.Forms.Padding(5);
             this.mainToolBar.RenderMode = System.Windows.Forms.ToolStripRenderMode.System;
-            this.mainToolBar.Size = new System.Drawing.Size(189, 41);
+            this.mainToolBar.Size = new System.Drawing.Size(420, 41);
             this.mainToolBar.TabIndex = 0;
             //
             // openFileButton
@@ -123,7 +130,39 @@ namespace AlphaTab.Samples.WinForms
             this.playPauseButton.Name = "playPauseButton";
             this.playPauseButton.Size = new System.Drawing.Size(28, 28);
             this.playPauseButton.Text = "Play/Pause";
-            this.playPauseButton.Click += new System.EventHandler(this.playPauseButton_Click);
+            //
+            // stopButton
+            //
+            this.stopButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.stopButton.Image = global::AlphaTab.Samples.WinForms.Properties.Resources.control_stop;
+            this.stopButton.Name = "stopButton";
+            this.stopButton.Size = new System.Drawing.Size(28, 28);
+            this.stopButton.Text = "Stop";
+            //
+            // positionLabel
+            //
+            this.positionLabel.ForeColor = System.Drawing.Color.White;
+            this.positionLabel.Name = "positionLabel";
+            this.positionLabel.Size = new System.Drawing.Size(80, 28);
+            this.positionLabel.Text = "00:00 / 00:00";
+            //
+            // loopButton
+            //
+            this.loopButton.CheckOnClick = true;
+            this.loopButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.loopButton.ForeColor = System.Drawing.Color.White;
+            this.loopButton.Name = "loopButton";
+            this.loopButton.Size = new System.Drawing.Size(38, 28);
+            this.loopButton.Text = "Loop";
+            this.loopButton.CheckedChanged += new System.EventHandler(this.loopButton_CheckedChanged);
+            //
+            // zoomComboBox
+            //
+            this.zoomComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.zoomComboBox.Name = "zoomComboBox";
+            this.zoomComboBox.Size = new System.Drawing.Size(75, 28);
+            this.zoomComboBox.ToolTipText = "Zoom";
+            this.zoomComboBox.SelectedIndexChanged += new System.EventHandler(this.zoomComboBox_SelectedIndexChanged);
             //
             // showScoreInfo
             //
@@ -236,7 +275,7 @@ namespace AlphaTab.Samples.WinForms
             this.Controls.Add(this.splitContainer1);
             this.Name = "MainWindow";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "AlphaTab";
+            this.Text = "alphaTab WinForms Sample";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.toolStripContainer1.ContentPanel.ResumeLayout(false);
             this.toolStripContainer1.TopToolStripPanel.ResumeLayout(false);
@@ -273,6 +312,10 @@ namespace AlphaTab.Samples.WinForms
         private System.Windows.Forms.Panel trackBars;
         private System.Windows.Forms.ToolStripButton openFileButton;
         private System.Windows.Forms.ToolStripButton playPauseButton;
+        private System.Windows.Forms.ToolStripButton stopButton;
+        private System.Windows.Forms.ToolStripLabel positionLabel;
+        private System.Windows.Forms.ToolStripButton loopButton;
+        private System.Windows.Forms.ToolStripComboBox zoomComboBox;
         private AlphaTabControl alphaTabControl1;
     }
 }
