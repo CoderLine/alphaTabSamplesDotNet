@@ -5,7 +5,9 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
     <ItemGroup>
-        <!-- AlphaTab.Avalonia ships the WASAPI (Windows) and ALSA (Linux) audio devices of the player. -->
-        <PackageReference Include="AlphaTab.Avalonia" />
+        <PackageReference Include="AlphaTab" />
+        <!-- The WASAPI (Windows) and ALSA (Linux) devices of AlphaTab play through NAudio 3, which the app references. -->
+        <PackageReference Include="NAudio.Wasapi" />
+        <PackageReference Include="NAudio.Alsa" />
     </ItemGroup>
 </Project>
