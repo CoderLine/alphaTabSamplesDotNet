@@ -12,7 +12,7 @@
         Width="1100" Height="750">
 
     <DockPanel>
-        <!-- Footer: open button, song information and, in later steps, the controls -->
+        <!-- Footer: open and player buttons, song information and display controls -->
         <Border DockPanel.Dock="Bottom"
                 Padding="8"
                 Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"

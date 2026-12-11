@@ -1,6 +1,5 @@
 using AlphaTab.Maui;
 using AlphaTab.Model;
-using AlphaTab.Platform.CSharp;
 using AlphaTab.Synth;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -39,13 +38,13 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
     public partial Track? SelectedTrack { get; set; }
 
     [ObservableProperty]
-    public partial TrackSelection TrackSelection { get; set; } = TrackSelection.First;
+    public partial TrackSelection TrackSelection { get; set; } = TrackSelection.Indexes(0);
 
     partial void OnSelectedTrackChanged(Track? value)
     {
         if (value != null)
         {
-            TrackSelection = TrackSelection.Indexes((int)value.Index);
+            TrackSelection = TrackSelection.Of(value);
         }
     }
 
@@ -79,6 +78,8 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
         var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Open music sheet" });
         if (file != null)
         {
+            // A song starts with its first track: the selection of ScoreLoaded is then equal, and the song renders once.
+            TrackSelection = TrackSelection.Indexes(0);
             Source = new AlphaTabSource.Uri(new Uri(file.FullPath));
         }
     }

@@ -2,7 +2,6 @@ using System;
 using AlphaTab;
 using AlphaTab.Avalonia;
 using AlphaTab.Model;
-using AlphaTab.Platform.CSharp;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AlphaTabTutorial.ViewModels;
@@ -35,7 +34,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         if (value != null)
         {
-            TrackSelection = TrackSelection.Indexes((int)value.Index);
+            TrackSelection = TrackSelection.Of(value);
         }
     }
 
@@ -85,6 +84,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     public void OpenFile(Uri file)
     {
+        TrackSelection = TrackSelection.Indexes(0);
         Source = new AlphaTabSource.Uri(file);
     }
 

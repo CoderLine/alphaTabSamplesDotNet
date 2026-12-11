@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AlphaTab.Model;
-using AlphaTab.Platform.CSharp;
 using AlphaTab.Samples.Wpf.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -24,8 +23,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     {
         _dialogService = dialogService;
         Api = WpfAlphaTab.CreateApi(ControlDefaults.CreateSettings());
-        // The engines of CreateApi are typed as AlphaTabApiBase<AlphaTab>; their observable state is the one of the hosted facade.
-        State = ((HostedUiFacade<WpfAlphaTab>)Api.UiFacade).State;
+        State = Api.GetState();
         Api.ScoreLoaded.On(score =>
         {
             Tracks = score.Tracks.Select(track => new TrackViewModel(track)).ToArray();
@@ -34,7 +32,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         ScorePage = new ScorePageViewModel(this);
         DetailsPage = new DetailsPageViewModel(this);
         CurrentPage = ScorePage;
-        Source = new AlphaTabSource.Uri(BundledSong);
+        Open(new AlphaTabSource.Uri(BundledSong));
     }
 
     public AlphaTabApiBase<WpfAlphaTab> Api { get; }
@@ -67,7 +65,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     {
         if (value != null)
         {
-            TrackSelection = TrackSelection.Indexes((int)value.Index);
+            TrackSelection = TrackSelection.Of(value);
         }
     }
 
@@ -95,8 +93,15 @@ public partial class MainViewModel : ObservableObject, IDisposable
         var file = _dialogService.OpenFile();
         if (file != null)
         {
-            Source = new AlphaTabSource.Uri(new Uri(file));
+            Open(new AlphaTabSource.Uri(new Uri(file)));
         }
+    }
+
+    // A song starts with its first track: the selection of ScoreLoaded is then equal, and the song renders once.
+    private void Open(AlphaTabSource source)
+    {
+        TrackSelection = TrackSelection.Indexes(0);
+        Source = source;
     }
 
     [RelayCommand]

@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Styling;
 using AlphaTab.Avalonia;
 using AlphaTab.Model;
-using AlphaTab.Platform.CSharp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -24,7 +23,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         ScorePage = new ScorePageViewModel(this);
         DetailsPage = new DetailsPageViewModel(this);
         CurrentPage = ScorePage;
-        Source = new AlphaTabSource.Uri(BundledSong);
+        OpenFile(BundledSong);
     }
 
     public AlphaTabApi Api { get; }
@@ -52,7 +51,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     {
         if (value != null)
         {
-            TrackSelection = TrackSelection.Indexes((int)value.Index);
+            TrackSelection = TrackSelection.Of(value);
         }
     }
 
@@ -91,6 +90,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     public void OpenFile(Uri file)
     {
+        // A song starts with its first track: the selection of ScoreLoaded is then equal, and the song renders once.
+        TrackSelection = TrackSelection.Indexes(0);
         Source = new AlphaTabSource.Uri(file);
     }
 
