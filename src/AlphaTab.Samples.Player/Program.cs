@@ -29,12 +29,8 @@ public static class Program
 
         // without a SynchronizationContext the player raises its events on its own threads
         var finished = new ManualResetEventSlim();
+        // the player raises Ready as soon as its thread runs: subscribe to everything before Ready loads the data
         var player = Synth.AlphaSynth.CreateWithAudioDevice(settings, OpenAudioDevice);
-        player.Ready.On(() =>
-        {
-            player.LoadSoundFont(File.ReadAllBytes(args[1]), false);
-            player.LoadMidiFile(midiFile);
-        });
         player.SoundFontLoaded.On(() => Console.WriteLine("SoundFont loaded"));
         player.SoundFontLoadFailed.On(e => Console.WriteLine($"SoundFont load failed: {e.Message}"));
         player.MidiLoaded.On(_ => Console.WriteLine("MIDI loaded"));
@@ -52,6 +48,11 @@ public static class Program
                 currentTime, e.CurrentTick, endTime, e.EndTick);
         });
         player.Finished.On(() => finished.Set());
+        player.Ready.On(() =>
+        {
+            player.LoadSoundFont(File.ReadAllBytes(args[1]), false);
+            player.LoadMidiFile(midiFile);
+        });
 
         var stopRequested = new Thread(() =>
         {
@@ -68,14 +69,23 @@ public static class Program
 
     private static ISynthAudioDevice? OpenAudioDevice(SpscAudioSink sink, int sampleRate)
     {
-        if (OperatingSystem.IsWindows())
+        try
         {
-            return WasapiSynthDevice.Open(sink, sampleRate);
-        }
+            if (OperatingSystem.IsWindows())
+            {
+                return WasapiSynthDevice.Open(sink, sampleRate);
+            }
 
-        if (OperatingSystem.IsLinux())
+            if (OperatingSystem.IsLinux())
+            {
+                return AlsaSynthDevice.Open(sink, sampleRate);
+            }
+        }
+        catch (Exception e)
         {
-            return AlsaSynthDevice.Open(sink, sampleRate);
+            // e.g. no ALSA PCM, or libasound.so.2 missing
+            Console.WriteLine($"The audio device cannot be opened ({e.Message}), the song plays silently.");
+            return null;
         }
 
         Console.WriteLine("alphaTab has no audio device for this operating system, the song plays silently.");

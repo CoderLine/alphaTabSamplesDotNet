@@ -15,6 +15,6 @@ Playing, press Enter to stop
 
 The player is created with `AlphaSynth.CreateWithAudioDevice(settings, openAudioDevice)` and plays through WASAPI on Windows
 (`WasapiSynthDevice`) and ALSA on Linux (`AlsaSynthDevice`). Both devices ship in the `AlphaTab.Avalonia` package, which the sample references for them.
-There is no built-in audio device for macOS: there the song plays silently.
+There is no built-in audio device for macOS: there the song plays silently, as it does when the device cannot be opened (for example without an ALSA PCM).
 
 Any SoundFont 2 or SoundFont 3 file works, for example `sonivox.sf3` from the alphaTab repository (`packages/alphatab/font/sonivox`).
