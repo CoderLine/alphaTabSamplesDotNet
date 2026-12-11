@@ -1,9 +1,13 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net6.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <OutputType>Exe</OutputType>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="AlphaTab" Version="*-*"/>
+        <PackageReference Include="AlphaTab" />
+        <!-- The native Skia builds alphaSkia renders with, one per operating system. -->
+        <PackageReference Include="AlphaSkia.Native.Windows" />
+        <PackageReference Include="AlphaSkia.Native.Linux" />
+        <PackageReference Include="AlphaSkia.Native.MacOs" />
     </ItemGroup>
 </Project>
