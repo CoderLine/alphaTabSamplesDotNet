@@ -1,222 +1,124 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Input;
-using AlphaTab.Importer;
 using AlphaTab.Model;
+using AlphaTab.Platform.CSharp;
 using AlphaTab.Samples.Wpf.Data;
-using AlphaTab.Samples.Wpf.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using WpfAlphaTab = AlphaTab.Wpf.AlphaTab;
 
-namespace AlphaTab.Samples.Wpf.ViewModel
+namespace AlphaTab.Samples.Wpf.ViewModel;
+
+/// <summary>
+/// The state of the application. It owns the alphaTab engine, which outlives every view displaying it:
+/// switching between the score and the details page keeps the song loaded and playing.
+/// </summary>
+public partial class MainViewModel : ObservableObject, IDisposable
 {
-    /// <summary>
-    /// This viewmodel contains the data and logic for the main application window.
-    /// </summary>
-    public class MainViewModel : ViewModelBase
+    private static readonly Uri BundledSong = new("pack://application:,,,/Assets/pachelbel-canon.gp");
+
+    private readonly IDialogService _dialogService;
+
+    public MainViewModel(IDialogService dialogService)
     {
-        // references to the services we want to use
-        private readonly IDialogService _dialogService;
-        private readonly IErrorService _errorService;
-
-        #region Score Data
-
-        // those properties store the score information
-
-        private Score _score;
-        private int _currentTrackIndex;
-        private IEnumerable<TrackViewModel> _trackInfos;
-        private TrackViewModel _selectedTrackInfo;
-        private readonly RelayCommand _showScoreInfoCommand;
-
-        /// <summary>
-        /// A command which raises the <see cref="ShowScoreInfo"/> method
-        /// </summary>
-        public ICommand ShowScoreInfoCommand => _showScoreInfoCommand;
-
-        /// <summary>
-        /// Gets or sets the currently opened score.
-        /// If a new score is selected, the first track gets loaded.
-        /// </summary>
-        public Score Score
+        _dialogService = dialogService;
+        Api = WpfAlphaTab.CreateApi(ControlDefaults.CreateSettings());
+        // The engines of CreateApi are typed as AlphaTabApiBase<AlphaTab>; their observable state is the one of the hosted facade.
+        State = ((HostedUiFacade<WpfAlphaTab>)Api.UiFacade).State;
+        Api.ScoreLoaded.On(score =>
         {
-            get => _score;
-            set
-            {
-                _score = value;
-                OnPropertyChanged();
-                OnPropertyChanged("ScoreTitle");
-                _showScoreInfoCommand.RaiseCanExecuteChanged();
+            Tracks = score.Tracks.Select(track => new TrackViewModel(track)).ToArray();
+            SelectedTrack = score.Tracks[0];
+        });
+        ScorePage = new ScorePageViewModel(this);
+        DetailsPage = new DetailsPageViewModel(this);
+        CurrentPage = ScorePage;
+        Source = new AlphaTabSource.Uri(BundledSong);
+    }
 
-                // select the first track
-                CurrentTrackIndex = 0;
-            }
-        }
+    public AlphaTabApiBase<WpfAlphaTab> Api { get; }
 
-        /// <summary>
-        /// Gets or sets the title of the currently loaded sore.
-        /// </summary>
-        public string ScoreTitle => _score == null ? "No File Opened" : _score.Title;
+    public AlphaTabState State { get; }
 
-        /// <summary>
-        /// Gets or sets the index of the track which should be currently displayed.
-        /// </summary>
-        public int CurrentTrackIndex
+    public ScorePageViewModel ScorePage { get; }
+
+    public DetailsPageViewModel DetailsPage { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDetailsPage))]
+    public partial object CurrentPage { get; set; }
+
+    public bool IsDetailsPage => CurrentPage == DetailsPage;
+
+    [ObservableProperty]
+    public partial AlphaTabSource? Source { get; set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<TrackViewModel> Tracks { get; set; } = [];
+
+    [ObservableProperty]
+    public partial Track? SelectedTrack { get; set; }
+
+    [ObservableProperty]
+    public partial TrackSelection TrackSelection { get; set; } = TrackSelection.First;
+
+    partial void OnSelectedTrackChanged(Track? value)
+    {
+        if (value != null)
         {
-            get => _currentTrackIndex;
-            set
-            {
-                _currentTrackIndex = value;
-
-                // update the visual track selection if a new track is selected
-                UpdateSelectedViewModel();
-
-                // notify the ui
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(CurrentTracks));
-            }
-        }
-
-        /// <summary>
-        /// Gets the currently selected track.
-        /// </summary>
-        public IEnumerable<Track> CurrentTracks
-        {
-            get
-            {
-                if (Score == null || CurrentTrackIndex < 0 || CurrentTrackIndex >= _score.Tracks.Count)
-                {
-                    return null;
-                }
-
-                return new[] { _score.Tracks[_currentTrackIndex] };
-            }
-        }
-
-        /// <summary>
-        /// Gets the information about the currently loaded tracks
-        /// </summary>
-        public IEnumerable<TrackViewModel> TrackInfos
-        {
-            get => _trackInfos;
-            private set
-            {
-                _trackInfos = value;
-
-                // ensure correct selection
-                UpdateSelectedViewModel();
-                OnPropertyChanged();
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets the currently selected track.
-        /// </summary>
-        public TrackViewModel SelectedTrackInfo
-        {
-            get => _selectedTrackInfo;
-            set
-            {
-                _selectedTrackInfo = value;
-                // select the new track
-                if (_score != null)
-                {
-                    CurrentTrackIndex = _score.Tracks.IndexOf(_selectedTrackInfo.Track);
-                }
-                OnPropertyChanged();
-            }
-        }
-
-        /// <summary>
-        /// Opens a score info dialog for the current score.
-        /// </summary>
-        public void ShowScoreInfo()
-        {
-            if (_score != null)
-            {
-                _dialogService.ShowScoreInfo(_score);
-            }
-        }
-
-
-
-        #endregion
-
-        #region Score Loading
-
-        /// <summary>
-        /// A command which raises a file opening
-        /// </summary>
-        public ICommand OpenFileCommand { get; private set; }
-
-        /// <summary>
-        /// Opens a new file by loading the file path using the IO service.
-        /// </summary>
-        public void OpenFile()
-        {
-            OpenFile(_dialogService.OpenFile());
-        }
-
-        /// <summary>
-        /// Opens a new file from the specified file path.
-        /// </summary>
-        /// <param name="file">the path to the file to load</param>
-        private void OpenFile(string file)
-        {
-            if (!string.IsNullOrWhiteSpace(file) && File.Exists(file))
-            {
-                InternalOpenFile(file);
-            }
-        }
-
-        private void InternalOpenFile(string file)
-        {
-            Task.Factory.StartNew(() =>
-            {
-                try
-                {
-                    // load the score from the filesystem
-                    Score = ScoreLoader.LoadScoreFromBytes(File.ReadAllBytes(file));
-
-                    // build the track info objects for the ui
-                    var trackInfos = new TrackViewModel[(int)Score.Tracks.Count];
-                    for (var i = 0; i < trackInfos.Length; i++)
-                    {
-                        trackInfos[i] = new TrackViewModel(Score.Tracks[i]);
-                    }
-                    TrackInfos = trackInfos;
-                }
-                catch (Exception e)
-                {
-                    _errorService.OpenFailed(e);
-                }
-            });
-        }
-
-        /// <summary>
-        /// Updates the currently selected viewmodel
-        /// </summary>
-        private void UpdateSelectedViewModel()
-        {
-            if (_trackInfos != null)
-            {
-                var currentTrackLookup = CurrentTracks.ToLookup(t => t.Index);
-                foreach (var trackViewModel in _trackInfos)
-                {
-                    trackViewModel.IsSelected = currentTrackLookup.Contains(trackViewModel.Track.Index);
-                }
-            }
-        }
-
-        #endregion
-
-        public MainViewModel(IDialogService dialogService, IErrorService errorService)
-        {
-            _dialogService = dialogService;
-            _errorService = errorService;
-            OpenFileCommand = new RelayCommand(OpenFile);
-            _showScoreInfoCommand = new RelayCommand(ShowScoreInfo, () => _score != null);
+            TrackSelection = TrackSelection.Indexes((int)value.Index);
         }
     }
+
+    [ObservableProperty]
+    public partial bool IsLooping { get; set; }
+
+    partial void OnIsLoopingChanged(bool value)
+    {
+        Api.IsLooping = value;
+    }
+
+    public int[] ZoomLevels { get; } = [50, 75, 90, 100, 110, 125, 150, 200];
+
+    [ObservableProperty]
+    public partial int Zoom { get; set; } = 100;
+
+    partial void OnZoomChanged(int value)
+    {
+        Api.UpdateSettings(settings => settings.Display.Scale = value / 100.0);
+    }
+
+    [RelayCommand]
+    private void OpenFile()
+    {
+        var file = _dialogService.OpenFile();
+        if (file != null)
+        {
+            Source = new AlphaTabSource.Uri(new Uri(file));
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleDetails()
+    {
+        CurrentPage = CurrentPage == DetailsPage ? ScorePage : DetailsPage;
+    }
+
+    public void Dispose()
+    {
+        Api.Destroy();
+    }
+}
+
+/// <summary>The page with the music sheet.</summary>
+public sealed class ScorePageViewModel(MainViewModel main)
+{
+    public MainViewModel Main { get; } = main;
+}
+
+/// <summary>The page with the song information and the tracks, shown while the song keeps playing.</summary>
+public sealed class DetailsPageViewModel(MainViewModel main)
+{
+    public MainViewModel Main { get; } = main;
 }

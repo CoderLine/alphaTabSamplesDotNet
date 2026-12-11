@@ -1,29 +1,26 @@
-﻿using System.Globalization;
-using System.Threading;
 using System.Windows;
-using System.Windows.Markup;
+using AlphaTab.Samples.Wpf.Data;
 using AlphaTab.Samples.Wpf.ViewModel;
 
-namespace AlphaTab.Samples.Wpf
+namespace AlphaTab.Samples.Wpf;
+
+public partial class App
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
-    public partial class App
+    private MainViewModel? _viewModel;
+
+    protected override void OnStartup(StartupEventArgs e)
     {
-        public static void InitializeCultures()
-        {
-            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-us");
-            Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-us");
+        base.OnStartup(e);
 
-            FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(
-                XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag)));
-        }
+        // The view model owns the engine: it lives as long as the application, the views only display it.
+        _viewModel = new MainViewModel(new DialogService());
+        MainWindow = new MainWindow { DataContext = _viewModel };
+        MainWindow.Show();
+    }
 
-        protected override void OnStartup(StartupEventArgs e)
-        {
-            base.OnStartup(e);
-            ViewModelBase.Initialize();
-        }
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _viewModel?.Dispose();
+        base.OnExit(e);
     }
 }
