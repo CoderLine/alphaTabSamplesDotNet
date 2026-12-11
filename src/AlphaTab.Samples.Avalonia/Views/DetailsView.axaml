@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlphaTab.Samples.Avalonia.ViewModels"
+             xmlns:model="using:AlphaTab.Model"
+             x:Class="AlphaTab.Samples.Avalonia.Views.DetailsView"
+             x:DataType="vm:DetailsPageViewModel">
+    <ScrollViewer Padding="24,16">
+        <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
+            <TextBlock Classes="title" FontSize="24" FontWeight="SemiBold"
+                       Text="{Binding Main.Api.State.Score.Title, FallbackValue='No file opened'}" />
+            <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                <TextBlock Grid.Row="0" Text="Subtitle" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Main.Api.State.Score.SubTitle, FallbackValue=''}" />
+                <TextBlock Grid.Row="1" Text="Artist" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Main.Api.State.Score.Artist, FallbackValue=''}" />
+                <TextBlock Grid.Row="2" Text="Album" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Main.Api.State.Score.Album, FallbackValue=''}" />
+                <TextBlock Grid.Row="3" Text="Music" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Main.Api.State.Score.Music, FallbackValue=''}" />
+                <TextBlock Grid.Row="4" Text="Words" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Main.Api.State.Score.Words, FallbackValue=''}" />
+                <TextBlock Grid.Row="5" Text="Tab" />
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Main.Api.State.Score.Tab, FallbackValue=''}" />
+                <TextBlock Grid.Row="6" Text="Copyright" />
+                <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Main.Api.State.Score.Copyright, FallbackValue=''}" />
+                <TextBlock Grid.Row="7" Text="Tempo" />
+                <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Main.Api.State.Score.Tempo, StringFormat={}{0} BPM, FallbackValue=''}" />
+            </Grid>
+            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Tracks" />
+            <ItemsControl ItemsSource="{Binding Main.Api.State.Score.Tracks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="model:Track">
+                        <Grid ColumnDefinitions="200,*" Margin="0,2">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                            <TextBlock Grid.Column="1" Text="{Binding PlaybackInfo.Program, StringFormat='MIDI program {0}'}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Opacity="0.7" TextWrapping="Wrap"
+                       Text="The engine lives in the view model: the song keeps playing while this page is shown, and the music sheet comes back without reloading." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

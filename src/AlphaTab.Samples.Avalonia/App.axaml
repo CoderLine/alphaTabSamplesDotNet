@@ -1,0 +1,18 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AlphaTab.Samples.Avalonia.App"
+             RequestedThemeVariant="Light">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- The theme of AlphaTabView: cursor and background colours for the light and dark variant -->
+                <ResourceInclude Source="avares://AlphaTab.Avalonia/Themes/AlphaTab.axaml" />
+                <ResourceInclude Source="/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+    </Application.Styles>
+</Application>

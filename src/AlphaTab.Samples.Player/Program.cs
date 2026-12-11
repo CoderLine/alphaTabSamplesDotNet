@@ -1,61 +1,94 @@
-﻿using System;
+using System;
 using System.IO;
-using AlphaTab.Midi;
-using AlphaTab.Synth;
+using System.Threading;
+using AlphaTab.AlphaSynth.Platform;
 using AlphaTab.Importer;
+using AlphaTab.Midi;
+using AlphaTab.Platform.CSharp;
+using AlphaTab.Synth;
 
 namespace AlphaTab.Samples.Player;
 
 public static class Program
 {
-    private static void Main(string[] args)
+    public static void Main(string[] args)
     {
         if (args.Length != 2)
         {
-            Console.WriteLine("Usage AlphaTab.Samples.Player.exe PathToFile PathToSoundFont");
+            Console.WriteLine("Usage: AlphaTab.Samples.Player <PathToFile> <PathToSoundFont>");
             return;
         }
 
-        // load score
+        // load the score and generate the MIDI file for it
         var score = ScoreLoader.LoadScoreFromBytes(File.ReadAllBytes(args[0]));
-
-        // generate midi
-        var midiFile = new MidiFile();
         var settings = new Settings();
-        var handler = new AlphaSynthMidiFileHandler(midiFile);
-        var generator = new MidiFileGenerator(score, settings, handler);
+        settings.Player.PlayerMode = PlayerMode.EnabledSynthesizer;
+        var midiFile = new MidiFile();
+        var generator = new MidiFileGenerator(score, settings, new AlphaSynthMidiFileHandler(midiFile));
         generator.Generate();
 
-        var player = new AlphaSynth(new NAudioSynthOutput(), settings.Player.BufferTimeInMilliseconds);
-        player.MidiLoaded.On(() => { Console.WriteLine("Midi loaded"); });
-        player.SoundFontLoaded.On(() => { Console.WriteLine("SoundFont loaded"); });
-        player.MidiLoadFailed.On(_ => { Console.WriteLine("Midi load failed"); });
-        player.SoundFontLoadFailed.On(_ => { Console.WriteLine("SoundFont load failed"); });
-        player.Finished.On(() =>
+        // without a SynchronizationContext the player raises its events on its own threads
+        var finished = new ManualResetEventSlim();
+        // the player raises Ready as soon as its thread runs: subscribe to everything before Ready loads the data
+        var player = Synth.AlphaSynth.CreateWithAudioDevice(settings, OpenAudioDevice);
+        player.SoundFontLoaded.On(() => Console.WriteLine("SoundFont loaded"));
+        player.SoundFontLoadFailed.On(e => Console.WriteLine($"SoundFont load failed: {e.Message}"));
+        player.MidiLoaded.On(_ => Console.WriteLine("MIDI loaded"));
+        player.MidiLoadFailed.On(e => Console.WriteLine($"MIDI load failed: {e.Message}"));
+        player.ReadyForPlayback.On(() =>
         {
-            Console.WriteLine("Playback finished");
-            ((NAudioSynthOutput)player.Output).Close();
+            Console.WriteLine("Playing, press Enter to stop");
+            player.Play();
         });
         player.PositionChanged.On(e =>
         {
             var currentTime = TimeSpan.FromMilliseconds(e.CurrentTime);
             var endTime = TimeSpan.FromMilliseconds(e.EndTime);
-
-            Console.Write("\r{0:mm\\:ss\\:fff} ({1}) of {2:mm\\:ss\\:fff} ({3})",
+            Console.Write("\r{0:mm\\:ss\\.fff} ({1}) of {2:mm\\:ss\\.fff} ({3})   ",
                 currentTime, e.CurrentTick, endTime, e.EndTick);
         });
-        player.ReadyForPlayback.On(() => { Console.WriteLine("Ready for playback"); });
-        player.LoadSoundFont(File.ReadAllBytes(args[1]), false);
-        player.LoadMidiFile(midiFile);
+        player.Finished.On(() => finished.Set());
+        player.Ready.On(() =>
+        {
+            player.LoadSoundFont(File.ReadAllBytes(args[1]), false);
+            player.LoadMidiFile(midiFile);
+        });
 
-        Console.WriteLine("Start playing");
-        player.Play();
+        var stopRequested = new Thread(() =>
+        {
+            Console.ReadLine();
+            finished.Set();
+        }) { IsBackground = true };
+        stopRequested.Start();
 
-        Console.WriteLine("Press enter to exit");
-        Console.ReadLine();
+        finished.Wait();
+        Console.WriteLine();
+        Console.WriteLine("Playback finished");
+        player.Destroy();
+    }
 
-        player.Pause();
+    private static ISynthAudioDevice? OpenAudioDevice(SpscAudioSink sink, int sampleRate)
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return WasapiSynthDevice.Open(sink, sampleRate);
+            }
 
-        Console.ReadLine();
+            if (OperatingSystem.IsLinux())
+            {
+                return AlsaSynthDevice.Open(sink, sampleRate);
+            }
+        }
+        catch (Exception e)
+        {
+            // e.g. no ALSA PCM, or libasound.so.2 missing
+            Console.WriteLine($"The audio device cannot be opened ({e.Message}), the song plays silently.");
+            return null;
+        }
+
+        Console.WriteLine("alphaTab has no audio device for this operating system, the song plays silently.");
+        return null;
     }
 }

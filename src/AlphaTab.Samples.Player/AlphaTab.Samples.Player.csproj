@@ -1,9 +1,13 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net6.0-windows</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <OutputType>Exe</OutputType>
+        <Nullable>enable</Nullable>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="AlphaTab.Windows" Version="*-*"/>
+        <PackageReference Include="AlphaTab" />
+        <!-- The WASAPI (Windows) and ALSA (Linux) devices of AlphaTab play through NAudio 3, which the app references. -->
+        <PackageReference Include="NAudio.Wasapi" />
+        <PackageReference Include="NAudio.Alsa" />
     </ItemGroup>
 </Project>

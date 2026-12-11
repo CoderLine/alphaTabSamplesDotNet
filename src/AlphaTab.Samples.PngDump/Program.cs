@@ -20,12 +20,14 @@ public static class Program
         // load score
         var score = ScoreLoader.LoadScoreFromBytes(File.ReadAllBytes(args[0]));
 
-        // render score with svg engine and desired rendering width
+        // render the score with alphaSkia at the desired width
         var settings = new Settings
         {
             Core =
             {
-                Engine = "skia"
+                Engine = "skia",
+                // render every part right away instead of waiting for a viewport to request it
+                EnableLazyLoading = false
             }
         };
         var renderer = new ScoreRenderer(settings)

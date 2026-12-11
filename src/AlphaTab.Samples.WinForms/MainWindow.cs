@@ -1,182 +1,173 @@
-﻿using System;
+#nullable enable
+using System;
+using System.ComponentModel;
 using System.IO;
 using System.Windows.Forms;
-using AlphaTab.Synth;
-using AlphaTab.Importer;
 using AlphaTab.Model;
 using AlphaTab.Samples.WinForms.Properties;
-using Track = AlphaTab.Model.Track;
+using AlphaTab.Synth;
 
 namespace AlphaTab.Samples.WinForms
 {
     public partial class MainWindow : Form
     {
-        private Score _score;
+        private static readonly int[] ZoomLevels = [50, 75, 90, 100, 110, 125, 150, 200];
+
+        private AlphaTabState? _state;
         private int _currentTrackIndex;
 
         public MainWindow()
         {
             InitializeComponent();
-            alphaTabControl1.HandleCreated += (sender, args) =>
+
+            // The control creates its engine on the first use of Api, State or Source (here the zoom level
+            // below) and raises ApiChanged then, so the form subscribes before using the control.
+            alphaTabControl1.ApiChanged += (_, _) => BindEngine();
+            foreach (var zoom in ZoomLevels)
             {
-                alphaTabControl1.Api.Player.StateChanged.On(OnPlayerStateChanged);
-            };
+                zoomComboBox.Items.Add($"{zoom}%");
+            }
+
+            zoomComboBox.SelectedIndex = Array.IndexOf(ZoomLevels, 100);
+            alphaTabControl1.Source = new AlphaTabSource.Stream(OpenBundledSong);
         }
 
-
-        private void OnPlayerStateChanged(PlayerStateChangedEventArgs e)
+        private static Stream OpenBundledSong()
         {
-            switch (e.State)
+            return typeof(MainWindow).Assembly.GetManifestResourceStream("AlphaTab.Samples.WinForms.iron-waltz.gp")!;
+        }
+
+        private void BindEngine()
+        {
+            if (_state != null)
             {
-                case PlayerState.Paused:
-                    playPauseButton.Image = Resources.control_play;
+                _state.PropertyChanged -= OnStatePropertyChanged;
+            }
+
+            _state = alphaTabControl1.Api == null ? null : alphaTabControl1.State;
+            if (_state == null)
+            {
+                return;
+            }
+
+            playPauseButton.Command = _state.PlayPauseCommand;
+            stopButton.Command = _state.StopCommand;
+            _state.PropertyChanged += OnStatePropertyChanged;
+            alphaTabControl1.Api!.IsLooping = loopButton.Checked;
+        }
+
+        private void OnStatePropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            var state = (AlphaTabState)sender!;
+            switch (e.PropertyName)
+            {
+                case nameof(AlphaTabState.Score):
+                    OnScoreLoaded(state.Score);
                     break;
-                case PlayerState.Playing:
-                    playPauseButton.Image = Resources.control_pause;
+                case nameof(AlphaTabState.PlayerState):
+                    playPauseButton.Image = state.PlayerState == PlayerState.Playing
+                        ? Resources.control_pause
+                        : Resources.control_play;
                     break;
-                default:
-                    throw new ArgumentOutOfRangeException();
+                case nameof(AlphaTabState.Position):
+                    positionLabel.Text = state.Position == null
+                        ? "00:00 / 00:00"
+                        : $"{FormatTime(state.Position.CurrentTime)} / {FormatTime(state.Position.EndTime)}";
+                    break;
+                case nameof(AlphaTabState.Error) when state.Error != null:
+                    MessageBox.Show(this, state.Error.Message, "The file could not be opened",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    break;
             }
         }
 
-        private void openFileButton_Click(object sender, EventArgs e)
+        private static string FormatTime(double milliseconds)
         {
-            OpenFile();
+            var time = TimeSpan.FromMilliseconds(milliseconds);
+            return $"{(int)time.TotalMinutes:00}:{time.Seconds:00}";
         }
 
-        #region Score Data
-
-        public Score Score
+        private void OnScoreLoaded(Score? score)
         {
-            get => _score;
-            set
+            Text = "alphaTab WinForms Sample - " + (score?.Title ?? "No file opened");
+            showScoreInfo.Enabled = score != null;
+            trackDetails.Controls.Clear();
+            trackBars.Controls.Clear();
+            if (score == null)
             {
-                _score = value;
-                showScoreInfo.Enabled = value != null;
-                Text = "AlphaTab - " + (value == null ? "No File Opened" : value.Title);
-                CurrentTrackIndex = 0;
+                return;
             }
+
+            for (var i = score.Tracks.Count - 1; i >= 0; i--)
+            {
+                var details = new TrackDetailsControl(score.Tracks[i]) { Dock = DockStyle.Top, Height = 25 };
+                details.Selected += details_Click;
+                trackDetails.Controls.Add(details);
+                trackBars.Controls.Add(new TrackBarsControl(score.Tracks[i]) { Dock = DockStyle.Top });
+            }
+
+            CurrentTrackIndex = 0;
         }
 
-        public int CurrentTrackIndex
+        private int CurrentTrackIndex
         {
             get => _currentTrackIndex;
             set
             {
                 _currentTrackIndex = value;
-                UpdateSelectedTrack();
-                var track = CurrentTrack;
-                if (track != null)
+                alphaTabControl1.TrackSelection = TrackSelection.Indexes(value);
+                foreach (TrackDetailsControl details in trackDetails.Controls)
                 {
-                    alphaTabControl1.Tracks = new[] {track};
+                    details.IsSelected = details.Track.Index == value;
                 }
             }
         }
 
-        public Track CurrentTrack
+        private void openFileButton_Click(object sender, EventArgs e)
         {
-            get
+            using var dialog = new OpenFileDialog
             {
-                if (Score == null || CurrentTrackIndex < 0 ||
-                    CurrentTrackIndex >= _score.Tracks.Count)
-                {
-                    return null;
-                }
-
-                return _score.Tracks[_currentTrackIndex];
+                Filter = "Music files|*.gp;*.gp3;*.gp4;*.gp5;*.gpx;*.musicxml;*.mxl;*.xml;*.cap;*.atex|All files|*.*"
+            };
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                alphaTabControl1.Source = new AlphaTabSource.Uri(new Uri(dialog.FileName));
             }
         }
 
-        #endregion
-
-        #region Score Loading
-
-        private void OpenFile()
+        private void details_Click(object? sender, EventArgs e)
         {
-            using (var dialog = new OpenFileDialog())
+            CurrentTrackIndex = (int)((TrackDetailsControl)sender!).Track.Index;
+        }
+
+        private void loopButton_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (alphaTabControl1.Api != null)
             {
-                dialog.Filter =
-                    "Supported Files (*.gp3, *.gp4, *.gp5, *.gpx, *.gp)|*.gp3;*.gp4;*.gp5;*.gpx;*.gp";
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    OpenFile(dialog.FileName);
-                }
+                alphaTabControl1.Api.IsLooping = loopButton.Checked;
             }
         }
 
-        private void OpenFile(string file)
+        private void zoomComboBox_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (!string.IsNullOrWhiteSpace(file) && File.Exists(file))
+            var scale = ZoomLevels[zoomComboBox.SelectedIndex] / 100.0;
+            if (alphaTabControl1.Api != null)
             {
-                InternalOpenFile(file);
+                alphaTabControl1.Api.UpdateSettings(settings => settings.Display.Scale = scale);
+            }
+            else
+            {
+                alphaTabControl1.Settings.Display.Scale = scale;
             }
         }
-
-        private void InternalOpenFile(string file)
-        {
-            try
-            {
-                // load the score from the filesystem
-                Score = ScoreLoader.LoadScoreFromBytes(File.ReadAllBytes(file));
-
-                trackDetails.Controls.Clear();
-                trackBars.Controls.Clear();
-                for (var i = Score.Tracks.Count - 1; i >= 0; i--)
-                {
-                    var details = new TrackDetailsControl(Score.Tracks[i]);
-                    details.Dock = DockStyle.Top;
-                    details.Height = 25;
-                    trackDetails.Controls.Add(details);
-                    details.Selected += details_Click;
-
-                    var bars = new TrackBarsControl(Score.Tracks[i]);
-                    bars.Dock = DockStyle.Top;
-                    trackBars.Controls.Add(bars);
-                }
-
-                UpdateSelectedTrack();
-            }
-            catch (Exception e)
-            {
-                MessageBox.Show(this, e.Message, "An error during opening the file occured",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
-        }
-
-        private void details_Click(object sender, EventArgs e)
-        {
-            var details = (TrackDetailsControl) sender;
-            CurrentTrackIndex = _score.Tracks.IndexOf(details.Track);
-        }
-
-        private void UpdateSelectedTrack()
-        {
-            var currentTrack = CurrentTrack;
-            foreach (TrackDetailsControl trackViewModel in trackDetails.Controls)
-            {
-                trackViewModel.IsSelected = currentTrack == trackViewModel.Track;
-            }
-        }
-
-        #endregion
 
         private void showScoreInfo_Click(object sender, EventArgs e)
         {
-            if (_score == null)
+            if (alphaTabControl1.Api?.Score is { } score)
             {
-                return;
-            }
-
-            using (var window = new ScoreInfoWindow(_score))
-            {
+                using var window = new ScoreInfoWindow(score);
                 window.ShowDialog(this);
             }
-        }
-
-        private void playPauseButton_Click(object sender, EventArgs e)
-        {
-            alphaTabControl1.Api.PlayPause();
         }
     }
 }

@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlphaTab.Samples.Avalonia.ViewModels"
+             xmlns:at="using:AlphaTab.Avalonia"
+             x:Class="AlphaTab.Samples.Avalonia.Views.ScoreView"
+             x:DataType="vm:ScorePageViewModel">
+    <at:AlphaTabView Api="{Binding Main.Api}"
+                     Source="{Binding Main.Source}"
+                     TrackSelection="{Binding Main.TrackSelection}" />
+</UserControl>

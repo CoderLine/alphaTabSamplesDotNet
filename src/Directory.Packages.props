@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- The samples follow the newest 1.10 build of alphaTab, including the nightly prereleases. -->
+    <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+    <AlphaTabVersion>1.10.*-*</AlphaTabVersion>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <AlphaSkiaVersion>4.0.157</AlphaSkiaVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="AlphaTab" Version="$(AlphaTabVersion)" />
+    <PackageVersion Include="AlphaTab.Windows" Version="$(AlphaTabVersion)" />
+    <PackageVersion Include="AlphaTab.Avalonia" Version="$(AlphaTabVersion)" />
+    <PackageVersion Include="AlphaTab.Maui" Version="$(AlphaTabVersion)" />
+    <PackageVersion Include="AlphaSkia.Native.Windows" Version="$(AlphaSkiaVersion)" />
+    <PackageVersion Include="AlphaSkia.Native.Linux" Version="$(AlphaSkiaVersion)" />
+    <PackageVersion Include="AlphaSkia.Native.MacOs" Version="$(AlphaSkiaVersion)" />
+    <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Themes.Fluent2" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageVersion Include="NAudio.Alsa" Version="3.3.0" />
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:alphaTab="clr-namespace:AlphaTab.Maui;assembly=AlphaTab.Maui"
+             xmlns:vm="clr-namespace:AlphaTab.Samples.Maui.ViewModels"
+             xmlns:model="clr-namespace:AlphaTab.Model;assembly=AlphaTab"
+             x:Class="AlphaTab.Samples.Maui.Views.ScorePage"
+             x:DataType="vm:PlayerViewModel"
+             Title="{Binding Api.State.Score.Title, TargetNullValue='alphaTab', FallbackValue='alphaTab'}">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Player and file -->
+        <HorizontalStackLayout Grid.Row="0" Padding="8,4" Spacing="6">
+            <Button Text="Open" Command="{Binding OpenFileCommand}" />
+            <Button Text="{Binding PlayPauseText}" Command="{Binding Api.State.PlayPauseCommand}" />
+            <Button Text="Stop" Command="{Binding Api.State.StopCommand}" />
+            <Label VerticalOptions="Center" Text="{Binding Time}" />
+            <Button Text="Details" Command="{Binding ShowDetailsCommand}" />
+        </HorizontalStackLayout>
+        <!-- Tracks, loop and zoom -->
+        <HorizontalStackLayout Grid.Row="1" Padding="8,0,8,4" Spacing="4">
+            <Picker WidthRequest="170" Title="Track"
+                    ItemsSource="{Binding Tracks}"
+                    ItemDisplayBinding="{Binding Name, x:DataType=model:Track}"
+                    SelectedItem="{Binding SelectedTrack}" />
+            <Label VerticalOptions="Center" Text="Loop" />
+            <Switch IsToggled="{Binding IsLooping}" />
+            <Label VerticalOptions="Center" Text="Zoom" />
+            <Picker WidthRequest="80" ItemsSource="{Binding ZoomLevels}" SelectedItem="{Binding Zoom}"
+                    ItemDisplayBinding="{Binding StringFormat='{0}%', x:DataType=x:Int32}" />
+        </HorizontalStackLayout>
+        <!-- The engine lives in the view model; the view only displays it. -->
+        <alphaTab:AlphaTabView Grid.Row="2"
+                               Api="{Binding Api}"
+                               Source="{Binding Source}"
+                               TrackSelection="{Binding TrackSelection}"
+                               BackgroundColor="White" />
+    </Grid>
+</ContentPage>

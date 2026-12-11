@@ -1,0 +1,6 @@
+<Project>
+  <!-- The tutorial app keeps the project file of the tutorial pages, with its own package versions. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

@@ -1,10 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net6.0-windows</TargetFramework>
+        <TargetFramework>net10.0-windows</TargetFramework>
         <OutputType>WinExe</OutputType>
         <UseWindowsForms>true</UseWindowsForms>
+        <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+        <!-- Lets the samples build on Linux and macOS too; they run on Windows only. -->
+        <EnableWindowsTargeting>true</EnableWindowsTargeting>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="AlphaTab.Windows" Version="*-*"/>
+        <EmbeddedResource Include="iron-waltz.gp" LogicalName="AlphaTab.Samples.WinForms.iron-waltz.gp" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="AlphaTab.Windows" />
     </ItemGroup>
 </Project>
