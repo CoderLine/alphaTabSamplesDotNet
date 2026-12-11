@@ -8,7 +8,7 @@
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
     </PropertyGroup>
     <ItemGroup>
-        <EmbeddedResource Include="pachelbel-canon.gp" LogicalName="AlphaTab.Samples.WinForms.pachelbel-canon.gp" />
+        <EmbeddedResource Include="iron-waltz.gp" LogicalName="AlphaTab.Samples.WinForms.iron-waltz.gp" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="AlphaTab.Windows" />

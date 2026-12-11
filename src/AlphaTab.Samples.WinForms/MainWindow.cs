@@ -34,7 +34,7 @@ namespace AlphaTab.Samples.WinForms
 
         private static Stream OpenBundledSong()
         {
-            return typeof(MainWindow).Assembly.GetManifestResourceStream("AlphaTab.Samples.WinForms.pachelbel-canon.gp")!;
+            return typeof(MainWindow).Assembly.GetManifestResourceStream("AlphaTab.Samples.WinForms.iron-waltz.gp")!;
         }
 
         private void BindEngine()

@@ -43,5 +43,5 @@ A locally packed version wins over the nightly builds. NuGet caches packages by 
 
 ## License
 
-The samples are licensed under the [MIT License](LICENSE). The bundled song is Pachelbel's Canon in D (public domain), arranged for the alphaTab website. The icons of the WPF, Avalonia and tutorial samples are
+The samples are licensed under the [MIT License](LICENSE). The bundled song is Iron Waltz, the demo song of alphaTab from [alphatab.net](https://www.alphatab.net/files/iron-waltz.gp) (notation © 2026 Daniel Kuschny). The icons of the WPF, Avalonia and tutorial samples are
 [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT License, Copyright (c) 2020 Microsoft Corporation).

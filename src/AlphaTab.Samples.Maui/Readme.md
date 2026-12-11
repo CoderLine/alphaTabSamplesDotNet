@@ -8,7 +8,7 @@ An app with the `AlphaTabView` of `AlphaTab.Maui`, for Android and Windows, on .
 * The `PlayerViewModel` owns the engine (`new AlphaTabApi(ControlDefaults.CreateSettings())`), so the engine outlives the pages:
   the details page is pushed on top of the music sheet, the song keeps playing, and going back shows the music sheet without loading again.
   A rotation on Android keeps the playback running as well.
-* At start the sample shows a bundled song, a file of the app package (`Resources/Raw/pachelbel-canon.gp`, `AlphaTabSource.Asset("pachelbel-canon.gp")`).
+* At start the sample shows a bundled song, a file of the app package (`Resources/Raw/iron-waltz.gp`, `AlphaTabSource.Asset("iron-waltz.gp")`).
 * Open a file with the file picker, pick the track, play, pause and stop, see the position, loop and zoom (`Api.UpdateSettings`).
 
 ![The sample on Android in landscape](screenshot-android-landscape.png)

@@ -8,7 +8,7 @@
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
     </PropertyGroup>
     <ItemGroup>
-        <Resource Include="Assets\pachelbel-canon.gp" />
+        <Resource Include="Assets\iron-waltz.gp" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="AlphaTab.Windows" />

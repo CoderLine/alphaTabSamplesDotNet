@@ -14,7 +14,7 @@ namespace AlphaTab.Samples.Avalonia.ViewModels;
 /// </summary>
 public partial class MainViewModel : ObservableObject, IDisposable
 {
-    private static readonly Uri BundledSong = new("avares://AlphaTab.Samples.Avalonia/Assets/pachelbel-canon.gp");
+    private static readonly Uri BundledSong = new("avares://AlphaTab.Samples.Avalonia/Assets/iron-waltz.gp");
 
     public MainViewModel()
     {

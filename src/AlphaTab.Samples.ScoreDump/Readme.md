@@ -7,14 +7,16 @@ dotnet run --project AlphaTab.Samples.ScoreDump -- path/to/song.gp
 ```
 
 ```
-Title: Canon in D — ensemble
-Subtitle: J. Pachelbel (c. 1680), 8-bar ground D–A–Bm–F#m–G–D–G–A
-Artist:
-Tempo: 72
-Bars: 32
-Time Signature: 4/4
+Title: Iron Waltz
+Subtitle:
+Artist: alphaTab
+Tempo: 196
+Bars: 106
+Time Signature: 3/4
 Tracks:
-   1 - Lead Guitar - Midi Instrument: 24
-   2 - Bass Guitar - Midi Instrument: 33
-   3 - Piano - Midi Instrument: 0
+   1 - Lead Guitar - Midi Instrument: 30
+   2 - Rhythm Guitar - Midi Instrument: 30
+   3 - Bass - Midi Instrument: 34
+   4 - Drums - Percussion
+   5 - Synth Lead - Midi Instrument: 81
 ```

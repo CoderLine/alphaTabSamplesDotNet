@@ -15,7 +15,7 @@ namespace AlphaTab.Samples.Wpf.ViewModel;
 /// </summary>
 public partial class MainViewModel : ObservableObject, IDisposable
 {
-    private static readonly Uri BundledSong = new("pack://application:,,,/Assets/pachelbel-canon.gp");
+    private static readonly Uri BundledSong = new("pack://application:,,,/Assets/iron-waltz.gp");
 
     private readonly IDialogService _dialogService;
 

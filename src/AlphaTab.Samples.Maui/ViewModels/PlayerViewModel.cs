@@ -29,7 +29,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
 
     /// <summary>The song shown at start: a file of the app package (Resources/Raw).</summary>
     [ObservableProperty]
-    public partial AlphaTabSource? Source { get; set; } = new AlphaTabSource.Asset("pachelbel-canon.gp");
+    public partial AlphaTabSource? Source { get; set; } = new AlphaTabSource.Asset("iron-waltz.gp");
 
     [ObservableProperty]
     public partial IList<Track> Tracks { get; set; } = [];

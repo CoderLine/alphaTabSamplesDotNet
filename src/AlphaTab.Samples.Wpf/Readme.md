@@ -9,7 +9,7 @@ A WPF app with the `AlphaTab` control of `AlphaTab.Windows`, on .NET 10, followi
 * Open a file, pick the track, play, pause and stop, see the position, loop and zoom (`Api.UpdateSettings`).
 * The info button swaps the music sheet for a details page with the song information and the bars used by each track.
   The song keeps playing, and the music sheet comes back without loading again.
-* At start the sample shows a bundled song, a WPF resource (`pack://application:,,,/Assets/pachelbel-canon.gp`).
+* At start the sample shows a bundled song, a WPF resource (`pack://application:,,,/Assets/iron-waltz.gp`).
 
 ```bash
 dotnet run --project AlphaTab.Samples.Wpf
